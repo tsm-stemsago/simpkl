@@ -1131,6 +1131,26 @@
         }
         const readKompChecks = (containerId) => [...document.querySelectorAll('#' + containerId + ' input:checked')].map(i => i.value);
 
+// Hari kerja industri: disimpan sebagai nama hari huruf kecil; data lama boleh berupa nama, singkatan 3 huruf, atau angka 1-7
+const HARI_NAMA = ['senin','selasa','rabu','kamis','jumat','sabtu','minggu'];
+const hariNomor = (arr) => {
+    if(!arr || !arr.length) return [1, 2, 3, 4, 5];   // kosong = Senin sampai Jumat (aturan server)
+    const out = new Set();
+    arr.forEach(e => { const s = String(e).trim().toLowerCase(); HARI_NAMA.forEach((n, i) => { if(s === n || s === n.slice(0, 3) || s === String(i + 1)) out.add(i + 1); }); });
+    return [...out].sort((a, b) => a - b);
+};
+const hariRingkas = (arr) => {
+    const n = hariNomor(arr);
+    if(n.join() === '1,2,3,4,5') return 'Sen–Jum';
+    if(n.join() === '1,2,3,4,5,6') return 'Sen–Sab';
+    return n.map(i => HARI_NAMA[i - 1].slice(0, 3).replace(/^./, c => c.toUpperCase())).join(', ');
+};
+const jamKerjaText = (d) => `${String(d.jam_masuk || '07:00').slice(0, 5)}–${String(d.jam_pulang || '15:00').slice(0, 5)} · ${hariRingkas(d.hari_kerja)} · toleransi ${d.toleransi_menit ?? 15} mnt`;
+function renderHariChecks(selected) {
+    document.getElementById('ind-hari').innerHTML = HARI_NAMA.map((n, i) =>
+        `<label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-sm"><input type="checkbox" value="${n}" ${selected.includes(i + 1) ? 'checked' : ''}> ${n.charAt(0).toUpperCase() + n.slice(1)}</label>`).join('');
+}
+
         // Select konsentrasi tunggal (siswa), dibatasi untuk Pokja
         function fillKompSelect(selectId, selectedKode) {
             const app = window.app;
@@ -1727,7 +1747,7 @@
                 industri: {
                     title: 'Data Industri / Tempat PKL', addLabel: 'Tambah Industri',
                     canAdd: () => window.app.canEdit('industri'),
-                    headers: ['Nama Industri','Konsentrasi','Pembimbing Lapangan','Koordinat / Radius','Status','Aksi'],
+                    headers: ['Nama Industri','Konsentrasi','Pembimbing Lapangan','Koordinat, Radius, Jam Kerja','Status','Aksi'],
                     filter: { label: 'Semua konsentrasi', options: () => window.app.kompetensi.map(k => k.kode), match: (d, v) => d._kodes.includes(v) },
                     load: async function() {
                         const rows = await q(sbClient.from('industri')
@@ -1750,7 +1770,7 @@
                             <td class="p-4"><strong>${esc(d.nama)}</strong><br><span class="text-xs text-slate-500">${esc(d.bidang || '-')} · ${esc(d.kota || '-')}</span>${d.pembimbing ? `<br><span class="text-xs text-slate-400">Kontak: ${esc(d.pembimbing)}</span>` : ''}</td>
                             <td class="p-4">${kompBadges(d._kodes)}</td>
                             <td class="p-4">${plHtml}</td>
-                            <td class="p-4 text-xs">${koordinat}</td>
+                            <td class="p-4 text-xs">${koordinat}<br><span class="text-slate-500">${esc(jamKerjaText(d))}</span></td>
                             <td class="p-4">${statusBadge(d.aktif)}</td>
                             <td class="p-4">${actions(
                                 manage && B('Ubah', `window.app.mod.industri.openForm('${d.id}')`, 'indigo'),
@@ -1772,6 +1792,10 @@
                         setVal('ind-lat', d && d.lat !== null ? d.lat : '');
                         setVal('ind-lng', d && d.lng !== null ? d.lng : '');
                         setVal('ind-radius', d && d.radius ? d.radius : 100);
+                        setVal('ind-jam-masuk', d && d.jam_masuk ? String(d.jam_masuk).slice(0, 5) : '07:00');
+                        setVal('ind-jam-pulang', d && d.jam_pulang ? String(d.jam_pulang).slice(0, 5) : '15:00');
+                        setVal('ind-toleransi', d && d.toleransi_menit !== undefined && d.toleransi_menit !== null ? d.toleransi_menit : 15);
+                        renderHariChecks(hariNomor(d ? d.hari_kerja : null));
                         renderKompChecks('ind-komp', d ? d._kodes : (app.currentRole === 'pokja' ? app.currentKompetensi : []));
                         app.ui.openModal('modal-industri-container');
                     },
@@ -1785,9 +1809,16 @@
                             if(lat !== '' && (Math.abs(parseFloat(lat)) > 90 || Math.abs(parseFloat(lng)) > 180)) throw new Error('Koordinat tidak valid.');
                             if(!(radius >= 10 && radius <= 5000)) throw new Error('Radius harus antara 10 dan 5000 meter.');
                             if(!kodes.length && (!id || window.app.currentRole === 'superadmin')) throw new Error('Pilih minimal satu konsentrasi keahlian.');
+                            const jamMasuk = val('ind-jam-masuk'), jamPulang = val('ind-jam-pulang'), tol = Number(val('ind-toleransi'));
+                            const hari = [...document.querySelectorAll('#ind-hari input:checked')].map(i => i.value);
+                            if(!jamMasuk || !jamPulang) throw new Error('Jam masuk dan jam pulang wajib diisi.');
+                            if(jamPulang <= jamMasuk) throw new Error('Jam pulang harus setelah jam masuk.');
+                            if(!Number.isInteger(tol) || tol < 0 || tol > 120) throw new Error('Toleransi terlambat harus bilangan bulat 0 sampai 120 menit.');
+                            if(!hari.length) throw new Error('Pilih minimal satu hari kerja.');
                             const { error } = await sbClient.rpc('simpan_industri', {
                                 p_id: id || null,
-                                p_data: { nama: val('ind-nama'), bidang: val('ind-bidang'), kota: val('ind-kota'), pembimbing: val('ind-pembimbing'), alamat: val('ind-alamat'), hp: val('ind-hp'), lat: lat, lng: lng, radius: radius },
+                                p_data: { nama: val('ind-nama'), bidang: val('ind-bidang'), kota: val('ind-kota'), pembimbing: val('ind-pembimbing'), alamat: val('ind-alamat'), hp: val('ind-hp'), lat: lat, lng: lng, radius: radius,
+                                          jam_masuk: jamMasuk, jam_pulang: jamPulang, hari_kerja: hari, toleransi_menit: tol },
                                 p_kompetensi: kodes
                             });
                             if(error) throw new Error(friendlyError(error));
@@ -4001,6 +4032,13 @@
                         <div><label class="${LBL}">Longitude</label><input type="number" step="any" id="ind-lng" class="${INP}"></div>
                     </div>
                     <div><label class="${LBL}">Radius presensi (meter, 10 - 5000)</label><input type="number" id="ind-radius" value="100" min="10" max="5000" required class="${INP}"></div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div><label class="${LBL}">Jam masuk</label><input type="time" id="ind-jam-masuk" value="07:00" required class="${INP}"></div>
+                        <div><label class="${LBL}">Jam pulang</label><input type="time" id="ind-jam-pulang" value="15:00" required class="${INP}"></div>
+                        <div><label class="${LBL}">Toleransi (menit)</label><input type="number" id="ind-toleransi" value="15" min="0" max="120" step="1" required class="${INP}"></div>
+                    </div>
+                    <p class="text-xs text-slate-400 -mt-2">Presensi masuk tercatat terlambat bila lewat jam masuk ditambah toleransi. Isi 0 bila tidak ada toleransi.</p>
+                    <div><label class="${LBL}">Hari kerja industri (presensi di luar hari ini ditolak, dan tidak dihitung alpa)</label><div id="ind-hari" class="flex flex-wrap gap-2"></div></div>
                     <div><label class="${LBL}">Konsentrasi keahlian yang dapat ditempatkan di industri ini</label><div id="ind-komp" class="flex flex-wrap gap-2"></div></div>
                     ${FOOT('modal-industri-container')}
                 </form>`),
