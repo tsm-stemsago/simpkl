@@ -340,6 +340,7 @@
             const code = err && err.code;
             const msg = (err && err.message) || String(err);
             if(code === '23503') return 'Data masih dipakai oleh data lain (misalnya penempatan). Nonaktifkan datanya, atau hapus keterkaitannya terlebih dahulu.';
+            if(code === '23505' && /satu_aktif/.test(msg)) return 'Hanya boleh ada satu tahun pelajaran yang berstatus Aktif.';
             if(code === '23505') return 'Data sudah ada (duplikat NIS, email, atau isian unik lainnya).';
             if(code === '23P01') return 'Siswa sudah memiliki penempatan aktif pada periode yang bertabrakan.';
             if(code === '23514') return 'Ada isian yang tidak memenuhi aturan data (periksa tanggal dan angka).';
@@ -1730,7 +1731,9 @@ function renderHariChecks(selected) {
                         setVal('tapel-nama', d ? d.nama : '');
                         setVal('tapel-mulai', d ? d.tgl_mulai : '');
                         setVal('tapel-selesai', d ? d.tgl_selesai : '');
-                        setVal('tapel-status', d ? d.status : 'Aktif');
+                        // Tahun pelajaran baru tidak otomatis menggantikan yang sedang aktif; pilih Aktif secara sadar
+                        const adaAktif = (window.app.list.rows.tapel || []).some(r => r.status === 'Aktif');
+                        setVal('tapel-status', d ? d.status : (adaAktif ? 'Nonaktif' : 'Aktif'));
                         window.app.ui.openModal('modal-tapel-container');
                     },
                     save: function(e) {
@@ -1738,6 +1741,11 @@ function renderHariChecks(selected) {
                             const payload = { nama: val('tapel-nama'), tgl_mulai: val('tapel-mulai'), tgl_selesai: val('tapel-selesai'), status: val('tapel-status') };
                             if(!payload.nama) throw new Error('Nama tahun pelajaran wajib diisi.');
                             if(payload.tgl_selesai < payload.tgl_mulai) throw new Error('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+                            // Hanya satu tahun pelajaran yang boleh Aktif: server menonaktifkan yang lama otomatis, jadi minta konfirmasi dulu
+                            const lain = (window.app.list.rows.tapel || []).find(r => r.status === 'Aktif' && r.id !== val('tapel-id'));
+                            if(payload.status === 'Aktif' && lain && !confirm('Tahun pelajaran "' + lain.nama + '" sedang aktif.\nMenjadikan "' + payload.nama + '" aktif akan menonaktifkan "' + lain.nama + '".\n\nLanjutkan?')) {
+                                const batal = new Error('Dibatalkan'); batal.silent = true; throw batal;
+                            }
                             await writeRow('tahun_pelajaran', val('tapel-id'), payload);
                         });
                     }
