@@ -6,7 +6,8 @@
     <title>SIM PKL - SMK Negeri 1 Gombong</title>
     <link rel="icon" type="image/png" href="Logo_Stemsago.png">
     <link rel="stylesheet" href="output.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>if(!window.lucide){window.lucide={createIcons:function(){}};console.warn("Pustaka ikon Lucide gagal dimuat.");}</script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -51,37 +52,42 @@
             #surat-toolbar button{padding:8px 10px !important;font-size:12px !important}
         }
         /* Toast hanya informasi: jangan pernah menangkap sentuhan (saat tersembunyi ia menimpa bottom nav) */
-#toast{pointer-events:none}
+        #toast{pointer-events:none}
+
         /* ===== Sidebar (netral: slate gelap) ===== */
-#sidebar{background:#0f172a;color:#cbd5e1;border-right:1px solid #1e293b}
-#sidebar .sb-head{display:flex;align-items:center;gap:12px;padding:20px 16px;border-bottom:1px solid #1e293b}
-#sidebar .sb-head h2{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
-#sidebar .sb-head p{color:#64748b;font-size:12px}
-#sidebar-menu{padding:8px 12px 12px}
-.sb-list{display:flex;flex-direction:column;gap:2px}
-.sb-list.hidden{display:none}
-.sb-item{width:100%;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:500;color:#cbd5e1;text-align:left;background:none;border:0;transition:background .15s,color .15s}
-.sb-item svg{width:18px;height:18px;flex-shrink:0;opacity:.8}
-.sb-item:hover{background:#1e293b;color:#fff}
-.sb-item.active{background:rgba(255,255,255,.1);color:#fff}
-.sb-item.active svg{opacity:1}
-.sb-group{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 12px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748b;text-align:left;background:none;border:0}
-button.sb-group:hover{color:#94a3b8}
-.sb-foot{flex-shrink:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #1e293b}
-.sb-user{display:flex;align-items:center;gap:4px;padding:6px;border-radius:12px;background:rgba(255,255,255,.05)}
-.sb-prof{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:2px;background:none;border:0;text-align:left;border-radius:8px}
-.sb-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#334155;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
-.sb-meta{min-width:0}
-.sb-meta p:first-child{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-meta p:last-child{color:#94a3b8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-out{flex-shrink:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#94a3b8;background:none;border:0}
-.sb-out:hover{background:#1e293b;color:#fb7185}
-.sb-out svg{width:18px;height:18px}
+        #sidebar{background:#0f172a;color:#cbd5e1;border-right:1px solid #1e293b}
+        #sidebar .sb-head{display:flex;align-items:center;gap:12px;padding:18px 16px;border-bottom:1px solid #1e293b;flex-shrink:0}
+        #sidebar .sb-head h2{color:#fff;font-weight:700;font-size:15px;line-height:1.2;margin:0}
+        #sidebar .sb-head p{color:#64748b;font-size:12px;margin:0}
+        #sidebar-menu{padding:4px 12px 12px;overscroll-behavior:contain}
+        .sb-list{display:flex;flex-direction:column;gap:2px}
+        .sb-list.hidden{display:none}
+        .sb-item{width:100%;min-height:40px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:500;line-height:1.2;color:#cbd5e1;text-align:left;background:none;border:0;cursor:pointer;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+        .sb-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .sb-item svg{width:18px;height:18px;flex-shrink:0;opacity:.75}
+        .sb-item:hover{background:#1e293b;color:#fff}
+        .sb-item.active{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+        .sb-item.active svg{opacity:1}
+        .sb-item:focus-visible,.sb-group:focus-visible,.sb-prof:focus-visible,.sb-out:focus-visible{outline:2px solid #94a3b8;outline-offset:1px}
+        .sb-group{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 12px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748b;text-align:left;background:none;border:0}
+        button.sb-group{cursor:pointer}
+        button.sb-group:hover{color:#94a3b8}
+        .sb-foot{flex-shrink:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #1e293b}
+        .sb-user{display:flex;align-items:center;gap:4px;padding:6px;border-radius:12px;background:rgba(255,255,255,.05)}
+        .sb-prof{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:2px;background:none;border:0;text-align:left;border-radius:8px;cursor:pointer}
+        .sb-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#334155;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+        .sb-meta{min-width:0}
+        .sb-meta p{margin:0}
+        .sb-meta p:first-child{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sb-meta p:last-child{color:#94a3b8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sb-out{flex-shrink:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#94a3b8;background:none;border:0;cursor:pointer}
+        .sb-out:hover{background:#1e293b;color:#fb7185}
+        .sb-out svg{width:18px;height:18px}
+
         /* ===== Navigasi bawah (HP dan tablet) untuk siswa, guru, dan pembimbing lapangan ===== */
         #bottom-nav,#bnav-sheet,#bnav-sheet-bd{display:none}
         @keyframes bnUp{from{transform:translateY(100%)}to{transform:none}}
         @media (max-width:1023px){
-            #bottom-nav .bn-item > *, #bottom-nav .bn-fabwrap > *{pointer-events:none}
             body.has-bnav #menu-btn{display:none}
             body.has-bnav #bottom-nav{display:flex}
             body.has-bnav.kbd-open #bottom-nav{display:none}
@@ -99,6 +105,7 @@ button.sb-group:hover{color:#94a3b8}
             #bottom-nav .bn-fab{position:absolute;top:-34px;left:50%;margin-left:-29px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px #fff,0 8px 18px rgba(67,56,202,.45);transition:transform .15s}
             #bottom-nav .bn-fabwrap:active .bn-fab{transform:scale(.94)}
             #bottom-nav .bn-fab svg{width:26px;height:26px}
+            #bottom-nav .bn-item > *, #bottom-nav .bn-fabwrap > *{pointer-events:none}
             #bottom-nav .bn-dot{position:absolute;top:1px;right:1px;width:15px;height:15px;border-radius:50%;border:2px solid #fff;display:none}
             #bottom-nav .bn-dot.masuk{display:block;background:#0ea5e9}
             #bottom-nav .bn-dot.lengkap{display:block;background:#10b981}
@@ -220,26 +227,26 @@ button.sb-group:hover{color:#94a3b8}
     <div id="app-wrapper" class="flex h-screen overflow-hidden hidden">
         <!-- SIDEBAR -->
         <aside id="sidebar" class="w-64 flex flex-col shadow-xl z-20">
-    <div class="sb-head">
-        <img src="Logo_Stemsago.png" alt="Logo SMK Negeri 1 Gombong" class="w-11 h-11 object-contain bg-white rounded-xl p-1 shrink-0" onerror="this.style.display='none'">
-        <div>
-            <h2>SIM PKL</h2>
-            <p>SMKN 1 Gombong</p>
-        </div>
-    </div>
+            <div class="sb-head">
+                <img src="Logo_Stemsago.png" alt="Logo SMK Negeri 1 Gombong" class="w-11 h-11 object-contain bg-white rounded-xl p-1 shrink-0" onerror="this.style.display='none'">
+                <div>
+                    <h2>SIM PKL</h2>
+                    <p>SMKN 1 Gombong</p>
+                </div>
+            </div>
 
-    <nav id="sidebar-menu" class="flex-1 overflow-y-auto"></nav>
+            <nav id="sidebar-menu" class="flex-1 overflow-y-auto"></nav>
 
-    <div class="sb-foot">
-        <div class="sb-user">
-            <button type="button" class="sb-prof" onclick="window.app.ui.closeSidebar(); window.app.auth.openProfile()" aria-label="Profil saya">
-                <div class="sb-av" id="sb-avatar">A</div>
-                <div class="sb-meta"><p id="sb-nama"></p><p id="sb-role"></p></div>
-            </button>
-            <button type="button" class="sb-out" onclick="window.app.auth.logout()" title="Keluar" aria-label="Keluar sistem"><i data-lucide="log-out"></i></button>
-        </div>
-    </div>
-</aside>
+            <div class="sb-foot">
+                <div class="sb-user">
+                    <button type="button" class="sb-prof" onclick="window.app.ui.closeSidebar(); window.app.auth.openProfile()" aria-label="Profil saya">
+                        <div class="sb-av" id="sb-avatar">A</div>
+                        <div class="sb-meta"><p id="sb-nama"></p><p id="sb-role"></p></div>
+                    </button>
+                    <button type="button" class="sb-out" onclick="window.app.auth.logout()" title="Keluar" aria-label="Keluar sistem"><i data-lucide="log-out"></i></button>
+                </div>
+            </div>
+        </aside>
 
         <div id="sidebar-backdrop" onclick="window.app.ui.closeSidebar()"></div>
 
@@ -1596,47 +1603,50 @@ function renderHariChecks(selected) {
                     this.openGroups[gid] = !hide;
                 },
                 renderSidebar: function() {
-    const app = window.app;
-    const role = app.currentRole;
-    document.getElementById('user-display-name').textContent = app.currentUser.nama;
-    document.getElementById('user-display-role').textContent = ROLE_LABEL[role] || role;
-    document.getElementById('um-nama').textContent = app.currentUser.nama;
-    document.getElementById('um-email').textContent = app.currentUser.email || '';
-    document.getElementById('um-role').textContent = ROLE_LABEL[role] || role;
-    document.getElementById('sb-nama').textContent = app.currentUser.nama;
-    document.getElementById('sb-role').textContent = ROLE_LABEL[role] || role;
-    const ini = app.currentUser.nama.charAt(0).toUpperCase();
-    document.getElementById('user-avatar').textContent = ini;
-    document.getElementById('sb-avatar').textContent = ini;
+                    const app = window.app;
+                    const role = app.currentRole;
+                    const nama = app.currentUser.nama, label = ROLE_LABEL[role] || role, ini = (nama || '?').charAt(0).toUpperCase();
+                    const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+                    set('user-display-name', nama); set('user-display-role', label);
+                    set('um-nama', nama); set('um-email', app.currentUser.email || ''); set('um-role', label);
+                    set('sb-nama', nama); set('sb-role', label);
+                    set('user-avatar', ini); set('sb-avatar', ini);
 
-    const allowed = ROLE_VIEWS[role] || ['dashboard'];
-    const items = MENU.filter(m => allowed.includes(m.id));
-    const btn = (m) => `<button data-view="${m.id}" onclick="window.app.navigate('${m.id}')" class="sb-item"><i data-lucide="${m.icon}"></i><span class="truncate">${(m.alt && m.alt[role]) || m.label}</span></button>`;
-    let html = '', i = 0;
-    while(i < items.length) {
-        const m = items[i];
-        if(!m.group) { html += `<div class="sb-list">${btn(m)}</div>`; i++; continue; }
-        const grp = m.group, groupItems = [];
-        while(i < items.length && items[i].group === grp) { groupItems.push(items[i]); i++; }
-        if(m.collapsible) {
-            const gid = 'g' + grp.replace(/\W/g, '');
-            const open = this.openGroups[gid] !== false;
-            html += `<button onclick="window.app.ui.toggleGroup('${gid}')" class="sb-group"><span class="whitespace-nowrap">${grp}</span><i data-lucide="chevron-down" id="chev-${gid}" style="width:14px;height:14px;transition:transform .15s;${open ? '' : 'transform:rotate(-90deg)'}"></i></button><div id="grp-${gid}" class="sb-list ${open ? '' : 'hidden'}">${groupItems.map(btn).join('')}</div>`;
-        } else {
-            html += `<div class="sb-group">${grp}</div><div class="sb-list">${groupItems.map(btn).join('')}</div>`;
-        }
-    }
-    document.getElementById('sidebar-menu').innerHTML = html;
-    lucide.createIcons();
-},
-setActive: function(view) {
-    document.querySelectorAll('#sidebar-menu .sb-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-    const a = document.querySelector('#sidebar-menu .sb-item.active');
-    if(!a) return;
-    const g = a.closest('[id^="grp-"]');
-    if(g && g.classList.contains('hidden')) this.toggleGroup(g.id.slice(4));   // buka grup bila halaman aktif ada di grup yang terlipat
-    a.scrollIntoView({ block: 'nearest' });
-},
+                    const allowed = ROLE_VIEWS[role] || ['dashboard'];
+                    const items = MENU.filter(m => allowed.includes(m.id));
+                    const btn = (m) => `<button type="button" data-view="${m.id}" onclick="window.app.navigate('${m.id}')" class="sb-item"><i data-lucide="${m.icon}"></i><span>${(m.alt && m.alt[role]) || m.label}</span></button>`;
+                    let html = '', i = 0;
+                    while(i < items.length) {
+                        const m = items[i];
+                        if(!m.group) { html += `<div class="sb-list" style="padding-top:8px">${btn(m)}</div>`; i++; continue; }
+                        const grp = m.group, groupItems = [];
+                        while(i < items.length && items[i].group === grp) { groupItems.push(items[i]); i++; }
+                        if(m.collapsible) {
+                            const gid = 'g' + grp.replace(/\W/g, '');
+                            const open = this.openGroups[gid] !== false;
+                            html += `<button type="button" onclick="window.app.ui.toggleGroup('${gid}')" class="sb-group"><span class="whitespace-nowrap">${grp}</span><i data-lucide="chevron-down" id="chev-${gid}" style="width:14px;height:14px;transition:transform .15s;${open ? '' : 'transform:rotate(-90deg)'}"></i></button><div id="grp-${gid}" class="sb-list ${open ? '' : 'hidden'}">${groupItems.map(btn).join('')}</div>`;
+                        } else {
+                            html += `<div class="sb-group">${grp}</div><div class="sb-list">${groupItems.map(btn).join('')}</div>`;
+                        }
+                    }
+                    document.getElementById('sidebar-menu').innerHTML = html;
+                    lucide.createIcons();
+                    if(app.currentView) this.setActive(app.currentView);
+                },
+                setActive: function(view) {
+                    const nav = document.getElementById('sidebar-menu');
+                    if(!nav) return;
+                    nav.querySelectorAll('.sb-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+                    const a = nav.querySelector('.sb-item.active');
+                    if(!a) return;
+                    const g = a.closest('[id^="grp-"]');
+                    if(g && g.classList.contains('hidden')) this.toggleGroup(g.id.slice(4));   // buka grup yang terlipat bila halaman aktif ada di dalamnya
+                    // geser daftar menu sendiri (bukan scrollIntoView, agar halaman tidak ikut bergeser)
+                    const top = a.offsetTop - nav.offsetTop, bottom = top + a.offsetHeight;
+                    if(top < nav.scrollTop) nav.scrollTop = top - 8;
+                    else if(bottom > nav.scrollTop + nav.clientHeight) nav.scrollTop = bottom - nav.clientHeight + 8;
+                }
+            },
 
             navigate: function(view) {
                 if(!this.currentRole) return;
@@ -1646,6 +1656,7 @@ setActive: function(view) {
                     view = 'dashboard';
                 }
                 if(window.BNAV) BNAV.sync(view);
+                this.currentView = view;
                 this.ui.setActive(view);
                 const titles = {
                     'dashboard': 'Dashboard SIM PKL',
