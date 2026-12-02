@@ -1274,6 +1274,12 @@ function renderHariChecks(selected) {
                     box.classList.remove('hidden');
                     return;
                 }
+                window.addEventListener('hashchange', () => {
+                    const v = this.routeFromHash();
+                    if(!v || !this.currentRole) return;
+                    if(v === this.currentView) return;   // sudah di halaman itu (perubahan berasal dari navigate sendiri)
+                    this.navigate(v, { fromHash: true });
+                });
                 if(IS_RECOVERY) this.auth.showRecovery();
                 try {
                     const { data: { session } } = IS_RECOVERY ? { data: { session: null } } : await sbClient.auth.getSession();
@@ -1380,7 +1386,7 @@ function renderHariChecks(selected) {
                         document.getElementById('app-wrapper').classList.remove('hidden');
                         app.ui.renderSidebar();
                         BNAV.init(p.role);
-                        app.navigate('dashboard');
+                        app.navigate(app.routeFromHash() || 'dashboard', { initial: true });
                         if(p.must_change_password) app.auth.promptChangePassword();
                         app.idle.start();
                         return true;
@@ -1648,12 +1654,32 @@ function renderHariChecks(selected) {
                 }
             },
 
-            navigate: function(view) {
+            // Alamat per menu: #/nama-menu. opt.fromHash = dipicu tombol Kembali/Maju/refresh; opt.initial = halaman pertama setelah masuk
+            routeFromHash: function() {
+                const m = /^#\/([\w-]+)/.exec(location.hash);
+                return m ? m[1] : null;
+            },
+            closeOverlays: function() {
+                // Tombol Kembali menutup jendela yang sedang terbuka, bukan hanya berpindah menu
+                document.querySelectorAll('#modals-container > div:not(.hidden)').forEach(m => { if(m.id !== 'modal-pw') m.classList.add('hidden'); });
+                const ov = document.getElementById('surat-overlay');
+                if(ov && !ov.classList.contains('hidden') && window.SURAT) SURAT.close();
+                const s4 = document.getElementById('s4-ov'); if(s4) s4.remove();
+            },
+            navigate: function(view, opt) {
+                opt = opt || {};
                 if(!this.currentRole) return;
                 this.ui.closeSidebar();
+                if(opt.fromHash) this.closeOverlays();
                 if(!this.can(view)) {
-                    this.ui.showToast('Anda tidak memiliki akses ke halaman ini.', 'error');
+                    if(!opt.fromHash && !opt.initial) this.ui.showToast('Anda tidak memiliki akses ke halaman ini.', 'error');
                     view = 'dashboard';
+                }
+                // Samakan alamat dengan halaman yang tampil. Klik menu menambah riwayat; refresh, alamat tak valid, dan akses ditolak hanya mengganti.
+                const target = '#/' + view;
+                if(location.hash !== target) {
+                    if(opt.fromHash || opt.initial) history.replaceState(null, '', location.pathname + location.search + target);
+                    else location.hash = target;
                 }
                 if(window.BNAV) BNAV.sync(view);
                 this.currentView = view;
@@ -1699,6 +1725,7 @@ function renderHariChecks(selected) {
                 else if(view === 'presensi-siswa') this.views.renderPresensiSiswa(main);
                 else if(view === 'jurnal-siswa') this.views.renderJurnalSiswa(main);
 
+                main.scrollTop = 0;
                 lucide.createIcons();
             },
 
