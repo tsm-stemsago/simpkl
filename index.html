@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SIM PKL - SMK Negeri 1 Gombong</title>
     <link rel="icon" type="image/png" href="Logo_Stemsago.png">
     <link rel="stylesheet" href="output.css">
@@ -50,6 +50,36 @@
             #surat-toolbar{padding:8px 12px !important;gap:8px !important}
             #surat-toolbar button{padding:8px 10px !important;font-size:12px !important}
         }
+        /* ===== Navigasi bawah (HP dan tablet) untuk siswa, guru, dan pembimbing lapangan ===== */
+        #bottom-nav,#bnav-sheet,#bnav-sheet-bd{display:none}
+        @keyframes bnUp{from{transform:translateY(100%)}to{transform:none}}
+        @media (max-width:1023px){
+            body.has-bnav #menu-btn{display:none}
+            body.has-bnav #bottom-nav{display:flex}
+            body.has-bnav.kbd-open #bottom-nav{display:none}
+            body.has-bnav #main-content{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+            body.has-bnav.kbd-open #main-content{padding-bottom:1.5rem}
+            body.has-bnav #toast{bottom:calc(106px + env(safe-area-inset-bottom,0px)) !important}
+            #bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -4px 16px rgba(15,23,42,.07);
+                padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));align-items:flex-end;justify-content:space-around}
+            #bottom-nav .bn-item{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:11px;font-weight:600;line-height:1.1;color:#64748b;background:none;border:0;position:relative;-webkit-tap-highlight-color:transparent}
+            #bottom-nav .bn-item svg{width:22px;height:22px}
+            #bottom-nav .bn-item.active{color:#4338ca}
+            #bottom-nav .bn-item.active::before{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 3px 3px;background:#4338ca}
+            #bottom-nav .bn-fabwrap{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding-bottom:6px;font-size:11px;font-weight:700;line-height:1.1;color:#64748b;background:none;border:0;position:relative;-webkit-tap-highlight-color:transparent}
+            #bottom-nav .bn-fabwrap.active{color:#4338ca}
+            #bottom-nav .bn-fab{position:absolute;top:-34px;left:50%;margin-left:-29px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px #fff,0 8px 18px rgba(67,56,202,.45);transition:transform .15s}
+            #bottom-nav .bn-fabwrap:active .bn-fab{transform:scale(.94)}
+            #bottom-nav .bn-fab svg{width:26px;height:26px}
+            #bottom-nav .bn-dot{position:absolute;top:1px;right:1px;width:15px;height:15px;border-radius:50%;border:2px solid #fff;display:none}
+            #bottom-nav .bn-dot.masuk{display:block;background:#0ea5e9}
+            #bottom-nav .bn-dot.lengkap{display:block;background:#10b981}
+            #bnav-sheet-bd.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(15,23,42,.5)}
+            #bnav-sheet.open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(15,23,42,.25);animation:bnUp .2s ease}
+            #bnav-sheet .bs-btn{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:600;color:#334155;background:none;border:0;text-align:left}
+            #bnav-sheet .bs-btn:active{background:#f1f5f9}
+        }
+        @supports (padding:max(0px)){ #app-wrapper{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)} }
             #sidebar-menu{scrollbar-width:none;-ms-overflow-style:none}
         #sidebar-menu::-webkit-scrollbar{display:none}
             .tbl-list thead th{position:sticky;top:0;z-index:10;background:#f8fafc;box-shadow:inset 0 -1px 0 #e2e8f0}
@@ -217,6 +247,11 @@
             </main>
         </div>
     </div>
+
+    <!-- NAVIGASI BAWAH (HP/tablet): dibangun oleh BNAV sesuai peran -->
+    <nav id="bottom-nav" aria-label="Navigasi utama"></nav>
+    <div id="bnav-sheet-bd" onclick="BNAV.closeMore()"></div>
+    <div id="bnav-sheet" role="dialog" aria-label="Menu lainnya"></div>
 
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 px-5 py-3 rounded-xl shadow-xl text-white font-medium text-sm flex items-center gap-3">
@@ -540,6 +575,7 @@
                             <div><h4 class="font-bold text-slate-900">Rekap Presensi</h4><p class="text-sm text-slate-500">Lihat kehadiran Anda per bulan di menu Rekap Presensi.</p></div>
                             <button onclick="window.app.navigate('rekap-saya')" class="px-4 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl text-sm">Buka Rekap Presensi</button>
                         </div></div>`;
+                    if(window.BNAV) BNAV.setStatus(!!m, !!p);
                     if(window.FACE && FACE.enabled()) FACE.renderPanel(document.getElementById('fa-panel'), { sid: x.sid, nama: x.nama });
                 } catch(err) { c.innerHTML = `<div class="${CARD} text-sm text-rose-700">Gagal memuat: ${esc(err.message)}</div>`; }
             }
@@ -1306,6 +1342,7 @@ function renderHariChecks(selected) {
                         document.getElementById('login-screen').classList.add('hidden');
                         document.getElementById('app-wrapper').classList.remove('hidden');
                         app.ui.renderSidebar();
+                        BNAV.init(p.role);
                         app.navigate('dashboard');
                         if(p.must_change_password) app.auth.promptChangePassword();
                         app.idle.start();
@@ -1569,6 +1606,7 @@ function renderHariChecks(selected) {
                     this.ui.showToast('Anda tidak memiliki akses ke halaman ini.', 'error');
                     view = 'dashboard';
                 }
+                if(window.BNAV) BNAV.sync(view);
                 const titles = {
                     'dashboard': 'Dashboard SIM PKL',
                     'tapel': 'Tahun Pelajaran',
@@ -4083,6 +4121,80 @@ function renderHariChecks(selected) {
             }
         };
         window.CRED = CRED;
+
+        /* ================= NAVIGASI BAWAH ================= */
+        const BNAV = {
+            ready: false,
+            // [halaman, label, ikon, jenis]  (jenis 'fab' = tombol tengah menonjol, 'more' = lembar Lainnya)
+            CFG: {
+                siswa: [['dashboard', 'Beranda', 'layout-dashboard'], ['jurnal-siswa', 'Jurnal', 'book-open'], ['presensi-siswa', 'Presensi', 'map-pin', 'fab'], ['rekap-saya', 'Rekap', 'calendar-check'], ['more', 'Lainnya', 'layout-grid', 'more']],
+                guru: [['dashboard', 'Beranda', 'layout-dashboard'], ['presensi', 'Presensi', 'clock'], ['jurnal', 'Jurnal', 'book-open'], ['visitasi', 'Visitasi', 'eye']],
+                pembimbing_lapangan: [['dashboard', 'Beranda', 'layout-dashboard'], ['presensi', 'Presensi', 'clock'], ['jurnal', 'Jurnal', 'book-open'], ['penilaian', 'Nilai', 'award']]
+            },
+            // halaman yang tidak punya slot sendiri ditandai pada slot induknya
+            INDUK: { 'usulan-saya': 'more' },
+            items: [],
+            init: function(role) {
+                const cfg = this.CFG[role];
+                if(!cfg || this.ready) return;
+                this.items = cfg.filter(it => it[0] === 'more' || window.app.can(it[0]));
+                document.getElementById('bottom-nav').innerHTML = this.items.map(it => {
+                    const [id, label, icon, jenis] = it, go = id === 'more' ? 'BNAV.more()' : `window.app.navigate('${id}')`;
+                    if(jenis === 'fab') return `<button type="button" class="bn-fabwrap" data-bn="${id}" onclick="${go}" aria-label="${label}"><span class="bn-fab"><i data-lucide="${icon}"></i><span class="bn-dot" id="bn-dot"></span></span><span>${label}</span></button>`;
+                    return `<button type="button" class="bn-item" data-bn="${id}" onclick="${go}"><i data-lucide="${icon}"></i><span>${label}</span></button>`;
+                }).join('');
+                if(role === 'siswa') {
+                    document.getElementById('bnav-sheet').innerHTML = `<div class="mx-auto w-10 h-1 rounded-full bg-slate-200 mb-3"></div>
+                        <p class="px-3 pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">${esc(window.app.currentUser.nama)}</p>
+                        <button type="button" class="bs-btn" onclick="BNAV.closeMore(); window.app.navigate('usulan-saya')"><i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600"></i> Usulan Tempat PKL</button>
+                        <button type="button" class="bs-btn" onclick="BNAV.closeMore(); window.app.auth.openProfile()"><i data-lucide="user" class="w-5 h-5 text-indigo-600"></i> Profil Saya</button>
+                        <button type="button" class="bs-btn" onclick="BNAV.closeMore(); window.app.auth.openChangePassword()"><i data-lucide="key-round" class="w-5 h-5 text-indigo-600"></i> Ganti Password</button>
+                        <button type="button" class="bs-btn" style="color:#e11d48" onclick="window.app.auth.logout()"><i data-lucide="log-out" class="w-5 h-5"></i> Keluar Sistem</button>`;
+                }
+                document.body.classList.add('has-bnav');
+                // Papan ketik muncul: bar disembunyikan agar tidak menutupi isian
+                const teks = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=range]), textarea';
+                document.addEventListener('focusin', (e) => { if(e.target.matches && e.target.matches(teks)) document.body.classList.add('kbd-open'); });
+                document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if(!a || !a.matches || !a.matches(teks)) document.body.classList.remove('kbd-open'); }, 120));
+                document.addEventListener('keydown', (e) => { if(e.key === 'Escape') this.closeMore(); });
+                this.ready = true;
+                lucide.createIcons();
+                if(role === 'siswa') this.refresh();
+            },
+            sync: function(view) {
+                if(!this.ready) return;
+                const key = this.INDUK[view] || view;
+                document.querySelectorAll('#bottom-nav [data-bn]').forEach(b => {
+                    const on = b.dataset.bn === key;
+                    b.classList.toggle('active', on);
+                    if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+                });
+                this.closeMore();
+            },
+            more: function() {
+                document.getElementById('bnav-sheet-bd').classList.add('open');
+                document.getElementById('bnav-sheet').classList.add('open');
+                lucide.createIcons();
+            },
+            closeMore: function() {
+                document.getElementById('bnav-sheet-bd').classList.remove('open');
+                document.getElementById('bnav-sheet').classList.remove('open');
+            },
+            // Titik pada tombol Presensi: biru = sudah masuk, hijau = masuk dan pulang. Tanpa titik = belum ada presensi hari ini.
+            setStatus: function(masuk, pulang) {
+                const d = document.getElementById('bn-dot'); if(!d) return;
+                d.className = 'bn-dot' + (pulang ? ' lengkap' : masuk ? ' masuk' : '');
+            },
+            refresh: async function() {
+                try {
+                    const t = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+                    const rows = await q(sbClient.from('presensi').select('jenis,verification_status').eq('tanggal', t).limit(6));
+                    const ok = rows.filter(r => r.verification_status !== 'REJECTED');
+                    this.setStatus(ok.some(r => r.jenis === 'masuk'), ok.some(r => r.jenis === 'pulang'));
+                } catch(e) { /* titik status hanya tambahan; abaikan bila gagal */ }
+            }
+        };
+        window.BNAV = BNAV;
 
         /* ================= MODAL ================= */
         const INP = 'w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm';
