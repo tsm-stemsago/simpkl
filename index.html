@@ -52,6 +52,31 @@
         }
         /* Toast hanya informasi: jangan pernah menangkap sentuhan (saat tersembunyi ia menimpa bottom nav) */
 #toast{pointer-events:none}
+        /* ===== Sidebar (netral: slate gelap) ===== */
+#sidebar{background:#0f172a;color:#cbd5e1;border-right:1px solid #1e293b}
+#sidebar .sb-head{display:flex;align-items:center;gap:12px;padding:20px 16px;border-bottom:1px solid #1e293b}
+#sidebar .sb-head h2{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+#sidebar .sb-head p{color:#64748b;font-size:12px}
+#sidebar-menu{padding:8px 12px 12px}
+.sb-list{display:flex;flex-direction:column;gap:2px}
+.sb-list.hidden{display:none}
+.sb-item{width:100%;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:500;color:#cbd5e1;text-align:left;background:none;border:0;transition:background .15s,color .15s}
+.sb-item svg{width:18px;height:18px;flex-shrink:0;opacity:.8}
+.sb-item:hover{background:#1e293b;color:#fff}
+.sb-item.active{background:rgba(255,255,255,.1);color:#fff}
+.sb-item.active svg{opacity:1}
+.sb-group{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 12px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748b;text-align:left;background:none;border:0}
+button.sb-group:hover{color:#94a3b8}
+.sb-foot{flex-shrink:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #1e293b}
+.sb-user{display:flex;align-items:center;gap:4px;padding:6px;border-radius:12px;background:rgba(255,255,255,.05)}
+.sb-prof{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:2px;background:none;border:0;text-align:left;border-radius:8px}
+.sb-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#334155;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.sb-meta{min-width:0}
+.sb-meta p:first-child{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-meta p:last-child{color:#94a3b8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-out{flex-shrink:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#94a3b8;background:none;border:0}
+.sb-out:hover{background:#1e293b;color:#fb7185}
+.sb-out svg{width:18px;height:18px}
         /* ===== Navigasi bawah (HP dan tablet) untuk siswa, guru, dan pembimbing lapangan ===== */
         #bottom-nav,#bnav-sheet,#bnav-sheet-bd{display:none}
         @keyframes bnUp{from{transform:translateY(100%)}to{transform:none}}
@@ -194,25 +219,27 @@
     <!-- MAIN APP WRAPPER -->
     <div id="app-wrapper" class="flex h-screen overflow-hidden hidden">
         <!-- SIDEBAR -->
-        <aside id="sidebar" class="w-64 bg-indigo-900 text-indigo-100 flex flex-col shadow-xl z-20">
-            <div class="p-6 flex items-center gap-3 border-b border-indigo-800">
-                <img src="Logo_Stemsago.png" alt="Logo SMK Negeri 1 Gombong" class="w-11 h-11 object-contain bg-white rounded-xl p-1 shrink-0" onerror="this.style.display='none'">
-                <div>
-                    <h2 class="font-bold text-white text-base">SIM PKL</h2>
-                    <p class="text-xs text-indigo-300">SMKN 1 Gombong</p>
-                </div>
-            </div>
+        <aside id="sidebar" class="w-64 flex flex-col shadow-xl z-20">
+    <div class="sb-head">
+        <img src="Logo_Stemsago.png" alt="Logo SMK Negeri 1 Gombong" class="w-11 h-11 object-contain bg-white rounded-xl p-1 shrink-0" onerror="this.style.display='none'">
+        <div>
+            <h2>SIM PKL</h2>
+            <p>SMKN 1 Gombong</p>
+        </div>
+    </div>
 
-            <div class="lg:hidden px-6 py-3 border-b border-indigo-800 text-sm">
-                <p id="user-display-name-m" class="font-semibold text-white truncate"></p>
-                <p id="user-display-role-m" class="text-xs text-indigo-300"></p>
-            </div>
+    <nav id="sidebar-menu" class="flex-1 overflow-y-auto"></nav>
 
-            <nav id="sidebar-menu" class="flex-1 overflow-y-auto p-4 space-y-1 text-sm">
-                <!-- Injected dynamically -->
-            </nav>
-
-                    </aside>
+    <div class="sb-foot">
+        <div class="sb-user">
+            <button type="button" class="sb-prof" onclick="window.app.ui.closeSidebar(); window.app.auth.openProfile()" aria-label="Profil saya">
+                <div class="sb-av" id="sb-avatar">A</div>
+                <div class="sb-meta"><p id="sb-nama"></p><p id="sb-role"></p></div>
+            </button>
+            <button type="button" class="sb-out" onclick="window.app.auth.logout()" title="Keluar" aria-label="Keluar sistem"><i data-lucide="log-out"></i></button>
+        </div>
+    </div>
+</aside>
 
         <div id="sidebar-backdrop" onclick="window.app.ui.closeSidebar()"></div>
 
@@ -1569,38 +1596,47 @@ function renderHariChecks(selected) {
                     this.openGroups[gid] = !hide;
                 },
                 renderSidebar: function() {
-                    const app = window.app;
-                    const role = app.currentRole;
-                    document.getElementById('user-display-name').textContent = app.currentUser.nama;
-                    document.getElementById('user-display-role').textContent = ROLE_LABEL[role] || role;
-                    document.getElementById('um-nama').textContent = app.currentUser.nama;
-                    document.getElementById('um-email').textContent = app.currentUser.email || '';
-                    document.getElementById('um-role').textContent = ROLE_LABEL[role] || role;
-                    document.getElementById('user-display-name-m').textContent = app.currentUser.nama;
-                    document.getElementById('user-display-role-m').textContent = ROLE_LABEL[role] || role;
-                    document.getElementById('user-avatar').textContent = app.currentUser.nama.charAt(0).toUpperCase();
+    const app = window.app;
+    const role = app.currentRole;
+    document.getElementById('user-display-name').textContent = app.currentUser.nama;
+    document.getElementById('user-display-role').textContent = ROLE_LABEL[role] || role;
+    document.getElementById('um-nama').textContent = app.currentUser.nama;
+    document.getElementById('um-email').textContent = app.currentUser.email || '';
+    document.getElementById('um-role').textContent = ROLE_LABEL[role] || role;
+    document.getElementById('sb-nama').textContent = app.currentUser.nama;
+    document.getElementById('sb-role').textContent = ROLE_LABEL[role] || role;
+    const ini = app.currentUser.nama.charAt(0).toUpperCase();
+    document.getElementById('user-avatar').textContent = ini;
+    document.getElementById('sb-avatar').textContent = ini;
 
-                    const allowed = ROLE_VIEWS[role] || ['dashboard'];
-                    const items = MENU.filter(m => allowed.includes(m.id));
-                    const btn = (m) => `<button onclick="window.app.navigate('${m.id}')" class="w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-800 text-indigo-100 font-medium transition duration-200"><i data-lucide="${m.icon}" class="w-5 h-5"></i> ${(m.alt && m.alt[role]) || m.label}</button>`;
-                    let html = '', i = 0;
-                    while(i < items.length) {
-                        const m = items[i];
-                        if(!m.group) { html += btn(m); i++; continue; }
-                        const grp = m.group, groupItems = [];
-                        while(i < items.length && items[i].group === grp) { groupItems.push(items[i]); i++; }
-                        if(m.collapsible) {
-                            const gid = 'g' + grp.replace(/\W/g, '');
-                            const open = this.openGroups[gid] !== false;
-                            html += `<button onclick="window.app.ui.toggleGroup('${gid}')" class="w-full flex items-center justify-between gap-2 px-4 pt-4 pb-2 text-left text-xs font-semibold uppercase tracking-wider text-indigo-400 hover:text-white"><span class="whitespace-nowrap">${grp}</span><i data-lucide="chevron-down" id="chev-${gid}" class="w-4 h-4 transition" style="${open ? '' : 'transform:rotate(-90deg)'}"></i></button><div id="grp-${gid}" class="${open ? '' : 'hidden'} space-y-1">${groupItems.map(btn).join('')}</div>`;
-                        } else {
-                            html += `<div class="pt-4 pb-2 px-4 text-xs font-semibold uppercase tracking-wider text-indigo-400">${grp}</div>` + groupItems.map(btn).join('');
-                        }
-                    }
-                    document.getElementById('sidebar-menu').innerHTML = html;
-                    lucide.createIcons();
-                }
-            },
+    const allowed = ROLE_VIEWS[role] || ['dashboard'];
+    const items = MENU.filter(m => allowed.includes(m.id));
+    const btn = (m) => `<button data-view="${m.id}" onclick="window.app.navigate('${m.id}')" class="sb-item"><i data-lucide="${m.icon}"></i><span class="truncate">${(m.alt && m.alt[role]) || m.label}</span></button>`;
+    let html = '', i = 0;
+    while(i < items.length) {
+        const m = items[i];
+        if(!m.group) { html += `<div class="sb-list">${btn(m)}</div>`; i++; continue; }
+        const grp = m.group, groupItems = [];
+        while(i < items.length && items[i].group === grp) { groupItems.push(items[i]); i++; }
+        if(m.collapsible) {
+            const gid = 'g' + grp.replace(/\W/g, '');
+            const open = this.openGroups[gid] !== false;
+            html += `<button onclick="window.app.ui.toggleGroup('${gid}')" class="sb-group"><span class="whitespace-nowrap">${grp}</span><i data-lucide="chevron-down" id="chev-${gid}" style="width:14px;height:14px;transition:transform .15s;${open ? '' : 'transform:rotate(-90deg)'}"></i></button><div id="grp-${gid}" class="sb-list ${open ? '' : 'hidden'}">${groupItems.map(btn).join('')}</div>`;
+        } else {
+            html += `<div class="sb-group">${grp}</div><div class="sb-list">${groupItems.map(btn).join('')}</div>`;
+        }
+    }
+    document.getElementById('sidebar-menu').innerHTML = html;
+    lucide.createIcons();
+},
+setActive: function(view) {
+    document.querySelectorAll('#sidebar-menu .sb-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    const a = document.querySelector('#sidebar-menu .sb-item.active');
+    if(!a) return;
+    const g = a.closest('[id^="grp-"]');
+    if(g && g.classList.contains('hidden')) this.toggleGroup(g.id.slice(4));   // buka grup bila halaman aktif ada di grup yang terlipat
+    a.scrollIntoView({ block: 'nearest' });
+},
 
             navigate: function(view) {
                 if(!this.currentRole) return;
@@ -1610,6 +1646,7 @@ function renderHariChecks(selected) {
                     view = 'dashboard';
                 }
                 if(window.BNAV) BNAV.sync(view);
+                this.ui.setActive(view);
                 const titles = {
                     'dashboard': 'Dashboard SIM PKL',
                     'tapel': 'Tahun Pelajaran',
