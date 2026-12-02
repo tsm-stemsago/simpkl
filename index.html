@@ -50,10 +50,13 @@
             #surat-toolbar{padding:8px 12px !important;gap:8px !important}
             #surat-toolbar button{padding:8px 10px !important;font-size:12px !important}
         }
+        /* Toast hanya informasi: jangan pernah menangkap sentuhan (saat tersembunyi ia menimpa bottom nav) */
+#toast{pointer-events:none}
         /* ===== Navigasi bawah (HP dan tablet) untuk siswa, guru, dan pembimbing lapangan ===== */
         #bottom-nav,#bnav-sheet,#bnav-sheet-bd{display:none}
         @keyframes bnUp{from{transform:translateY(100%)}to{transform:none}}
         @media (max-width:1023px){
+            #bottom-nav .bn-item > *, #bottom-nav .bn-fabwrap > *{pointer-events:none}
             body.has-bnav #menu-btn{display:none}
             body.has-bnav #bottom-nav{display:flex}
             body.has-bnav.kbd-open #bottom-nav{display:none}
