@@ -58,6 +58,12 @@
             #surat-toolbar{padding:8px 12px !important;gap:8px !important}
             #surat-toolbar button{padding:8px 10px !important;font-size:12px !important}
         }
+        /* Halaman masuk: foto latar besar hanya dimuat di layar lebar. Di HP ia ikut didekode dan digambar ulang
+           saat papan ketik muncul, yang membuat ketikan terasa tertinggal. Panel foto/identitas memang disembunyikan di HP. */
+        .login-photo{display:none}
+        @media (min-width:1024px){.login-photo{display:block;background-image:url('SMK_Negeri_1_Gombong_bg.webp')}}
+        @media (max-width:1023px){.login-card{box-shadow:none}}
+
         /* Toast hanya informasi: jangan pernah menangkap sentuhan (saat tersembunyi ia menimpa bottom nav) */
         #toast{pointer-events:none}
 
@@ -133,10 +139,10 @@
 
     <!-- LOGIN SCREEN -->
     <div id="login-screen" class="fixed inset-0 z-50 overflow-y-auto bg-indigo-950">
-        <div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image:url('SMK%20Negeri%201%20Gombong.jpg')"></div>
+        <div class="login-photo absolute inset-0 bg-cover bg-center opacity-25"></div>
         <div class="absolute inset-0 bg-gradient-to-br from-indigo-950/80 via-indigo-900/60 to-slate-900/80"></div>
         <div class="relative min-h-full flex items-center justify-center p-4 sm:p-8">
-            <div class="w-full max-w-5xl grid lg:grid-cols-5 lg:min-h-[620px] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/10">
+            <div class="login-card w-full max-w-5xl grid lg:grid-cols-5 lg:min-h-[620px] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/10">
 
                 <!-- Panel identitas sekolah -->
                 <div class="hidden lg:flex lg:col-span-2 flex-col justify-between gap-8 p-10 text-white bg-indigo-900/55 backdrop-blur-sm">
@@ -211,7 +217,7 @@
 
     <!-- LAYAR BUAT PASSWORD BARU (dari tautan lupa password) -->
     <div id="recovery-screen" class="hidden fixed inset-0 z-[55] overflow-y-auto bg-indigo-950">
-        <div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image:url('SMK%20Negeri%201%20Gombong.jpg')"></div>
+        <div class="login-photo absolute inset-0 bg-cover bg-center opacity-25"></div>
         <div class="absolute inset-0 bg-gradient-to-br from-indigo-950/80 via-indigo-900/60 to-slate-900/80"></div>
         <div class="relative min-h-full flex items-center justify-center p-4">
             <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
