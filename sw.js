@@ -3,7 +3,7 @@
    Sengaja TIDAK menyimpan index.html, CSS, JS, atau data: semuanya selalu diambil dari jaringan,
    sehingga pembaruan aplikasi langsung terlihat dan data tidak pernah usang.
    Naikkan CACHE bila daftar PRECACHE berubah. */
-const CACHE = 'simpkl-shell-v1';
+const CACHE = 'simpkl-shell-v2';
 const PRECACHE = ['offline.html', 'icon-192.png', 'icon-512.png', 'Logo_Stemsago.png'];
 
 self.addEventListener('install', (e) => {
