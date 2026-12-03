@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SIM PKL - SMK Negeri 1 Gombong</title>
-    <link rel="icon" type="image/png" href="Logo_Stemsago.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
@@ -675,7 +675,9 @@
                     st.textContent = 'Mengambil lokasi GPS...';
                     const pos = await gps();
                     const x = ctxCache || await ctx();
-                    if(window.FACE && FACE.enabled()) {
+                    // Presensi hanya lewat verifikasi wajah; jalur presensi langsung (tanpa wajah) dicabut di database (migrasi 18)
+                    if(!(window.FACE && FACE.enabled())) throw new Error('Modul verifikasi wajah belum termuat. Muat ulang halaman, lalu coba lagi.');
+                    {
                         // Pra-cek radius agar siswa tidak membuang waktu verifikasi wajah; server tetap penentu akhir
                         if(x.ind && x.ind.lat != null && x.ind.lng != null) {
                             const d = haversine(pos.latitude, pos.longitude, Number(x.ind.lat), Number(x.ind.lng)), r = x.ind.radius || 100;
@@ -691,13 +693,6 @@
                         presensi();
                         return;
                     }
-                    st.textContent = 'Mengirim presensi...';
-                    const fe = document.getElementById('pr-foto'), file = fe && fe.files[0];
-                    const foto = await upload('presensi-foto', x.sid, file, `${today()}-${jenis}`);
-                    const { data, error } = await sbClient.rpc('presensi_catat', { p_jenis: jenis, p_lat: pos.latitude, p_lng: pos.longitude, p_akurasi: pos.accuracy, p_foto_path: foto });
-                    if(error) throw new Error(friendlyError(error));
-                    toast(`Presensi ${jenis} tercatat (${data.jarak_m} m dari industri${data.telat_menit ? ', terlambat ' + data.telat_menit + ' menit' : ''}).`);
-                    presensi();
                 } catch(err) {
                     st.textContent = err.message; toast(err.message, 'error');
                     presensi().then(() => { const s2 = document.getElementById('pr-status'); if(s2) s2.textContent = err.message; });
