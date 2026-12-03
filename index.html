@@ -42,7 +42,11 @@
             #sidebar.open{transform:translateX(0)}
             #sidebar-backdrop.open{display:block}
         }
-        @media (min-width:1024px){ #menu-btn{display:none} }
+        /* Sidebar PC: dapat dilipat (status diingat). Di HP/tablet tetap berupa laci geser. */
+        @media (min-width:1024px){
+            #sidebar{transition:margin-left .22s ease, visibility 0s}
+            body.sb-collapsed #sidebar{margin-left:-16rem;visibility:hidden;transition:margin-left .22s ease, visibility 0s linear .22s}
+        }
         /* Tabel menjadi kartu pada layar sempit; label kolom diisi otomatis dari judul tabel */
         @media (max-width:767px){
             table.resp thead{display:none}
@@ -63,6 +67,35 @@
         .login-photo{display:none}
         @media (min-width:1024px){.login-photo{display:block;background-image:url('SMK_Negeri_1_Gombong_bg.webp')}}
         @media (max-width:1023px){.login-card{box-shadow:none}}
+
+        /* Dashboard Guru Pembimbing */
+        .gd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+        .gd-stat{background:#fff;border:1px solid #f1f5f9;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+        .gd-stat b{display:block;font-size:24px;line-height:1.1;color:#0f172a}
+        .gd-stat span{font-size:12px;color:#64748b}
+        .gd-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+        .gd-tools input{flex:1;min-width:200px;max-width:380px;padding:10px 14px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff}
+        .gd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+        .gd-card{background:#fff;border:1px solid #f1f5f9;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);overflow:hidden}
+        .gd-head{padding:16px 16px 12px;border-bottom:1px solid #f1f5f9}
+        .gd-head h4{margin:0;font-size:15px;font-weight:700;color:#0f172a;line-height:1.3}
+        .gd-addr{margin:4px 0 0;font-size:13px;color:#475569;line-height:1.4}
+        .gd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+        .gd-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;text-decoration:none;background:#eef2ff;color:#4338ca}
+        .gd-btn.alt{background:#ecfdf5;color:#047857}
+        .gd-btn.warn{background:#fffbeb;color:#b45309}
+        .gd-btn svg{width:16px;height:16px;flex-shrink:0}
+        .gd-warn{margin:8px 0 0;font-size:12px;color:#b45309}
+        .gd-pl{padding:12px 16px;background:#f8fafc;border-bottom:1px solid #f1f5f9;font-size:13px;color:#334155}
+        .gd-pl .t{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin-bottom:3px}
+        .gd-pl a.mail{color:#4338ca;text-decoration:underline;font-size:12px;word-break:break-all}
+        .gd-pl .none{color:#b45309;font-size:12.5px}
+        .gd-sis{list-style:none;margin:0;padding:4px 0}
+        .gd-sis li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 16px;font-size:13px;color:#334155}
+        .gd-sis li + li{border-top:1px solid #f8fafc}
+        .gd-sis small{display:block;color:#64748b;font-size:11.5px;margin-top:1px}
+        .gd-tag{flex-shrink:0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#d1fae5;color:#047857}
+        .gd-tag.done{background:#e2e8f0;color:#475569}
 
         /* Toast hanya informasi: jangan pernah menangkap sentuhan (saat tersembunyi ia menimpa bottom nav) */
         #toast{pointer-events:none}
@@ -267,7 +300,7 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             <header class="h-16 lg:h-20 bg-white border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between gap-3" style="z-index:30">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button id="menu-btn" onclick="window.app.ui.toggleSidebar()" class="p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Menu"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                    <button id="menu-btn" onclick="window.app.ui.toggleSidebar()" class="p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Menu samping" aria-expanded="true"><i data-lucide="menu" class="w-6 h-6"></i></button>
                     <h1 id="page-title" class="text-base lg:text-xl font-bold text-slate-800 truncate">Dashboard</h1>
                 </div>
                 <div class="relative shrink-0">
@@ -346,6 +379,7 @@
         // Keluar otomatis bila tidak ada aktivitas (menit). Ubah angka ini bila perlu.
         const IDLE_LIMIT_MIN = 30;
         const IDLE_KEY = 'simpkl_last_active';
+        const SB_KEY = 'simpkl_sb_collapsed';
         const LOGIN_BOX_ERR = 'mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl';
         const LOGIN_BOX_INFO = 'mb-4 p-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl';
 
@@ -1275,6 +1309,7 @@ function renderHariChecks(selected) {
 
             init: async function() {
                 lucide.createIcons();
+                this.ui.initCollapse();
                 this.ui.watchTables();
                 try {
                     const rm = localStorage.getItem(REMEMBER_KEY) === '1', em = localStorage.getItem(EMAIL_KEY);
@@ -1561,12 +1596,33 @@ function renderHariChecks(selected) {
                         toast.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 px-5 py-3 rounded-xl shadow-xl text-white font-medium text-sm flex items-center gap-3';
                     }, 4500);
                 },
+                // PC (>= 1024px): tombol menu melipat/membuka sidebar. HP/tablet: laci geser.
                 toggleSidebar: function(force) {
-                    const sb = document.getElementById('sidebar'), bd = document.getElementById('sidebar-backdrop');
-                    const open = force !== undefined ? force : !sb.classList.contains('open');
-                    sb.classList.toggle('open', open); bd.classList.toggle('open', open);
+                    if(window.innerWidth >= 1024) return this.toggleCollapse();
+                    this.setDrawer(force !== undefined ? force : !document.getElementById('sidebar').classList.contains('open'));
                 },
-                closeSidebar: function() { this.toggleSidebar(false); },
+                setDrawer: function(open) {
+                    document.getElementById('sidebar').classList.toggle('open', open);
+                    document.getElementById('sidebar-backdrop').classList.toggle('open', open);
+                },
+                closeSidebar: function() { this.setDrawer(false); },   // hanya laci HP; tidak melipat sidebar PC
+                toggleCollapse: function(force) {
+                    const on = force !== undefined ? force : !document.body.classList.contains('sb-collapsed');
+                    document.body.classList.toggle('sb-collapsed', on);
+                    try { localStorage.setItem(SB_KEY, on ? '1' : '0'); } catch(e) {}
+                    this.syncMenuBtn();
+                },
+                syncMenuBtn: function() {
+                    const b = document.getElementById('menu-btn'); if(!b) return;
+                    const closed = document.body.classList.contains('sb-collapsed');
+                    b.setAttribute('aria-expanded', String(!closed));
+                    b.title = closed ? 'Buka menu samping' : 'Tutup menu samping';
+                },
+                initCollapse: function() {
+                    let on = false; try { on = localStorage.getItem(SB_KEY) === '1'; } catch(e) {}
+                    document.body.classList.toggle('sb-collapsed', on);
+                    this.syncMenuBtn();
+                },
                 toggleUserMenu: function() {
                     const m = document.getElementById('user-menu');
                     const open = m.classList.contains('hidden');
@@ -2289,6 +2345,7 @@ function renderHariChecks(selected) {
             views: {
                 renderDashboard: function(container) {
                     if(window.app.currentRole === 'siswa') return window.app.views.renderDashboardSiswa(container);
+                    if(window.app.currentRole === 'guru') return window.app.views.renderDashboardGuru(container);
                     container.innerHTML = `
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
@@ -2356,6 +2413,74 @@ function renderHariChecks(selected) {
         const cardError = (m) => `<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-sm text-rose-600">Gagal memuat: ${esc(m)}</div>`;
 
         Object.assign(window.app.views, {
+            // Dashboard guru pembimbing: siswa bimbingan per industri, alamat, tautan peta, dan pembimbing lapangan
+            renderDashboardGuru: async function(container) {
+                container.innerHTML = cardLoading;
+                try {
+                    const u = window.app.currentUser;
+                    const [g] = await q(sbClient.from('guru').select('id').eq('user_id', u.id).limit(1));
+                    if(!g) throw new Error('Data guru untuk akun ini tidak ditemukan. Hubungi admin sekolah.');
+                    const pen = await q(sbClient.from('penempatan')
+                        .select('id, siswa_id, industri_id, tgl_mulai, tgl_selesai, status, siswa(id, nama, nis, kelas, kompetensi), industri(id, nama, alamat, kota, lat, lng, hp, pembimbing)')
+                        .eq('guru_id', g.id).neq('status', 'dibatalkan').order('tgl_mulai'));
+                    const rows = pen.filter(p => p.siswa && p.industri);
+                    const ids = [...new Set(rows.map(p => p.industri_id))];
+                    const pls = {};
+                    if(ids.length) {   // bila tidak terbaca (izin), kartu tetap tampil memakai kontak industri
+                        try { (await q(sbClient.from('pembimbing_lapangan').select('industri_id, nama, jabatan, hp, email').in('industri_id', ids))).forEach(x => { pls[x.industri_id] = x; }); } catch(_) {}
+                    }
+                    const groups = new Map();
+                    rows.forEach(p => { if(!groups.has(p.industri_id)) groups.set(p.industri_id, { ind: p.industri, list: [] }); groups.get(p.industri_id).list.push(p); });
+                    const list = [...groups.values()].sort((a, b) => a.ind.nama.localeCompare(b.ind.nama));
+                    const siswaN = new Set(rows.map(p => p.siswa_id)).size;
+                    const aktifN = rows.filter(p => p.status === 'aktif').length;
+                    const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+                    const ICON_NAV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>';
+                    const card = (gr) => {
+                        const i = gr.ind, la = Number(i.lat), ln = Number(i.lng);
+                        const adaKoord = i.lat !== null && i.lat !== '' && i.lng !== null && i.lng !== '' && Number.isFinite(la) && Number.isFinite(ln);
+                        const alamat = [i.alamat, i.kota].filter(Boolean).join(', ');
+                        const maps = adaKoord
+                            ? `<a class="gd-btn" href="https://www.google.com/maps/search/?api=1&query=${la},${ln}" target="_blank" rel="noopener noreferrer" title="Lihat lokasi di peta">${ICON_PIN} Lihat peta</a><a class="gd-btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${la},${ln}" target="_blank" rel="noopener noreferrer" title="Rute ke industri">${ICON_NAV} Rute</a>`
+                            : `<a class="gd-btn warn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([i.nama, alamat].filter(Boolean).join(' '))}" target="_blank" rel="noopener noreferrer">${ICON_PIN} Cari di peta</a>`;
+                        const pl = pls[i.id];
+                        const plHtml = pl
+                            ? `<div class="t">Pembimbing lapangan</div><b>${esc(pl.nama)}</b>${pl.jabatan ? ` <span style="color:#64748b">· ${esc(pl.jabatan)}</span>` : ''}<div style="margin-top:3px">${pl.hp ? window.app.formatWA(pl.hp) : '<span style="color:#94a3b8">No. HP belum tersedia</span>'}</div>${pl.email ? `<a class="mail" href="mailto:${esc(pl.email)}">${esc(pl.email)}</a>` : ''}`
+                            : (i.pembimbing || i.hp
+                                ? `<div class="t">Kontak industri</div>${i.pembimbing ? `<b>${esc(i.pembimbing)}</b>` : ''}<div style="margin-top:3px">${i.hp ? window.app.formatWA(i.hp) : '<span style="color:#94a3b8">No. HP belum tersedia</span>'}</div><div class="none" style="margin-top:3px">Akun pembimbing lapangan belum tersedia.</div>`
+                                : `<div class="t">Pembimbing lapangan</div><div class="none">Belum ada data pembimbing lapangan.</div>`);
+                        const t = [i.nama, alamat, ...gr.list.map(p => p.siswa.nama + ' ' + p.siswa.nis + ' ' + p.siswa.kelas)].join(' ').toLowerCase();
+                        return `<div class="gd-card" data-t="${esc(t)}">
+                            <div class="gd-head"><h4>${esc(i.nama)}</h4><p class="gd-addr">${alamat ? esc(alamat) : '<span style="color:#b45309">Alamat belum diisi</span>'}</p>
+                                <div class="gd-acts">${maps}</div>${adaKoord ? '' : '<p class="gd-warn">Koordinat industri belum diisi, sehingga tautan memakai pencarian nama dan alamat.</p>'}</div>
+                            <div class="gd-pl">${plHtml}</div>
+                            <ul class="gd-sis">${gr.list.map(p => `<li><div><b>${esc(p.siswa.nama)}</b><small>${esc(p.siswa.kelas || '')}${p.siswa.kompetensi ? ' · ' + esc(p.siswa.kompetensi) : ''} · ${esc(fmtDate(p.tgl_mulai))} s.d ${esc(fmtDate(p.tgl_selesai))}</small></div><span class="gd-tag${p.status === 'aktif' ? '' : ' done'}">${esc(p.status === 'aktif' ? 'Aktif' : p.status === 'selesai' ? 'Selesai' : p.status)}</span></li>`).join('')}</ul></div>`;
+                    };
+                    container.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-4">
+                            <h2 class="text-lg font-bold text-slate-900">Halo, ${esc(u.nama)}</h2>
+                            <p class="text-sm text-slate-500 mt-1">Daftar siswa bimbingan Anda, lengkap dengan lokasi industri dan kontak pembimbing lapangan.</p>
+                        </div>
+                        <div class="gd-stats">
+                            <div class="gd-stat"><b>${siswaN}</b><span>Siswa bimbingan</span></div>
+                            <div class="gd-stat"><b>${list.length}</b><span>Industri</span></div>
+                            <div class="gd-stat"><b>${aktifN}</b><span>Penempatan aktif</span></div>
+                        </div>
+                        ${list.length ? `<div class="gd-tools"><input type="search" id="gd-cari" placeholder="Cari siswa, kelas, atau industri..." oninput="window.app.views.cariGuru(this.value)"><span id="gd-count" class="text-xs text-slate-500">${list.length} industri</span></div>
+                        <div class="gd-grid" id="gd-grid">${list.map(card).join('')}</div>
+                        <p id="gd-kosong" class="text-sm text-slate-400" style="display:none">Tidak ada yang cocok dengan pencarian.</p>`
+                        : '<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 text-sm text-slate-600">Belum ada siswa bimbingan. Penetapan guru pembimbing dilakukan oleh Pokja PKL pada menu Penempatan.</div>'}`;
+                    lucide.createIcons();
+                } catch(err) { container.innerHTML = cardError(err.message); }
+            },
+            cariGuru: function(v) {
+                const k = String(v || '').toLowerCase().trim();
+                let n = 0, total = 0;
+                document.querySelectorAll('#gd-grid .gd-card').forEach(c => { total++; const on = !k || (c.dataset.t || '').includes(k); c.style.display = on ? '' : 'none'; if(on) n++; });
+                const cnt = document.getElementById('gd-count'); if(cnt) cnt.textContent = k ? `${n} dari ${total} industri` : `${total} industri`;
+                const kosong = document.getElementById('gd-kosong'); if(kosong) kosong.style.display = n ? 'none' : '';
+            },
+
             // Dashboard siswa: status perjalanan PKL milik sendiri
             renderDashboardSiswa: async function(container) {
                 container.innerHTML = cardLoading;
