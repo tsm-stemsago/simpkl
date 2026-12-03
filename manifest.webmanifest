@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SIM PKL SMK Negeri 1 Gombong",
+  "short_name": "SIM PKL",
+  "description": "Sistem Informasi Manajemen Praktik Kerja Lapangan SMK Negeri 1 Gombong",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Presensi", "short_name": "Presensi", "url": "./#/presensi-siswa", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Jurnal Harian", "short_name": "Jurnal", "url": "./#/jurnal-siswa", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
